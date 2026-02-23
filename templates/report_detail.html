@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Report {{ report.report_date.strftime('%Y-%m-%d') }} — Prevertex App{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Daily site report — {{ report.report_date.strftime('%Y-%m-%d') }}</h1>
+    {% if report.site_name %}<p><strong>Site:</strong> {{ report.site_name }}</p>{% endif %}
+    <p><strong>Weather:</strong><br>{{ report.weather }}</p>
+    <p><strong>Manpower:</strong><br>{{ report.manpower }}</p>
+    <p><strong>Progress:</strong><br>{{ report.progress }}</p>
+    <p><strong>Incidents:</strong><br>{{ report.incidents }}</p>
+    <p class="muted">Submitted {{ report.created_at.strftime('%Y-%m-%d %H:%M') }}{% if report.user %} by {{ report.user.email }}{% endif %}</p>
+    <p class="links"><a href="{{ url_for('report_list') }}">← Back to reports</a></p>
+</div>
+{% endblock %}

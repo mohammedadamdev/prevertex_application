@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}About Us — Prevertex{% endblock %}
+{% block content %}
+
+<!-- About Hero -->
+<div class="about-hero">
+    <h1>About Prevertex</h1>
+    <p
+        style="font-size:1.15rem; opacity:0.9; margin-top:0.75rem; max-width:600px; margin-left:auto; margin-right:auto;">
+        Building dreams into reality with precision, transparency, and an unwavering commitment to quality.</p>
+</div>
+
+<section class="section-pad bg-white">
+    <div class="container-wide" style="display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center;">
+        <div>
+            <h2 style="margin-bottom:1rem;">Crafting Community Since Day One</h2>
+            <p style="color:#475569; line-height:1.8; margin-bottom:1rem;">Prevertex is committed to quality
+                construction and transparent project delivery. We focus on residential and commercial projects that meet
+                the highest standards.</p>
+            <p style="color:#475569; line-height:1.8; margin-bottom:1rem;">Our team brings together experienced
+                architects, engineers, and project managers who share a passion for building spaces that inspire and
+                endure.</p>
+            <p style="color:#475569; line-height:1.8;">With a proven track record of delivering projects on time and
+                within budget, we're the trusted partner for your next construction venture.</p>
+            <div style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
+                <a href="{{ url_for('project_list') }}" class="btn">View Our Projects</a>
+                <a href="{{ url_for('contact') }}" class="btn btn-outline">Contact Us</a>
+            </div>
+        </div>
+        <div style="border-radius:16px; overflow:hidden; box-shadow:0 8px 32px rgba(0,0,0,0.12);">
+            <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&q=80" alt="Architecture planning"
+                style="width:100%; height:400px; object-fit:cover; display:block;" loading="lazy">
+        </div>
+    </div>
+</section>
+
+<!-- Values -->
+<section class="section-pad bg-light">
+    <div class="container-wide text-center">
+        <h2>Our Core Values</h2>
+        <p class="section-subtitle" style="margin:0.5rem auto 0;">The principles that guide every project we undertake.
+        </p>
+        <div class="features-grid" style="margin-top:2rem;">
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Precision</h3>
+                <p>Every measurement matters. We ensure accuracy at every stage from foundation to finishing.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🤝</div>
+                <h3>Integrity</h3>
+                <p>Transparent communication and honest practices build the foundation of our relationships.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌟</div>
+                <h3>Excellence</h3>
+                <p>We don't just meet standards — we set them. Quality is our promise on every project.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    @media (max-width: 768px) {
+        .container-wide[style*="grid-template-columns"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Admin — Report {{ report.report_date }} attachments — Prevertex{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1>Report — {{ report.report_date.strftime('%Y-%m-%d') }} ({{ report.site_name or '—' }})</h1>
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('admin_report_attachments', id=report.id) }}">
+            <label for="file">Attach file (PNG, JPG, GIF, WebP, PDF)</label>
+            <input type="file" id="file" name="file" accept=".png,.jpg,.jpeg,.gif,.webp,.pdf">
+            <button type="submit">Upload</button>
+        </form>
+        <h2 style="margin-top:1.5rem;">Attachments</h2>
+        <ul style="list-style:none;padding:0;">
+            {% for a in attachments %}
+            <li style="padding:0.5rem 0;border-bottom:1px solid #e2e8f0;">
+                <a href="{{ url_for('uploads', filename=a.filename) }}" target="_blank" rel="noopener">{{ a.filename }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% if not attachments %}<p>No attachments yet. Upload above.</p>{% endif %}
+        <p class="links" style="margin-top:1rem;"><a href="{{ url_for('admin_reports') }}">← Reports</a></p>
+    </div>
+</div>
+{% endblock %}

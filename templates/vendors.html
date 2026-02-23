@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Vendors — Prevertex{% endblock %}
+{% block content %}
+<div class="container-wide">
+    <div
+        style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+        <div>
+            <h1>Vendors</h1>
+            <p class="section-subtitle">Manage your suppliers and service providers</p>
+        </div>
+        <a href="{{ url_for('vendor_new') }}" class="btn" style="margin-top:0;">+ New Vendor</a>
+    </div>
+
+    {% if vendors %}
+    <div class="card" style="padding:0; overflow-x:auto;">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>GSTIN</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in vendors %}
+                <tr>
+                    <td style="font-weight:600;">{{ v.name }}</td>
+                    <td>{{ v.email or '—' }}</td>
+                    <td>{{ v.phone or '—' }}</td>
+                    <td style="font-family:monospace; font-size:0.85rem;">{{ v.gstin or '—' }}</td>
+                    <td><a href="{{ url_for('vendor_edit', id=v.id) }}"
+                            style="color:#c45c26; font-weight:500; font-size:0.85rem;">Edit</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center; padding:3rem;">
+        <p style="font-size:1.1rem; color:#64748b;">No vendors yet.</p>
+        <a href="{{ url_for('vendor_new') }}" class="btn">Add your first vendor</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

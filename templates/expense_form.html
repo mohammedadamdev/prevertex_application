@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}New Expense — Prevertex{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>New Expense</h1>
+    <p class="section-subtitle">Create a new expense bill</p>
+    <div class="card" style="margin-top:1.5rem;">
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <form method="post">
+            <label for="bill_number">Bill Number</label>
+            <input type="text" id="bill_number" name="bill_number" placeholder="e.g. INV-2024-001">
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div>
+                    <label for="bill_date">Bill Date *</label>
+                    <input type="date" id="bill_date" name="bill_date" required>
+                </div>
+                <div>
+                    <label for="due_date">Due Date</label>
+                    <input type="date" id="due_date" name="due_date">
+                </div>
+            </div>
+
+            <label for="vendor_id">Vendor</label>
+            <select id="vendor_id" name="vendor_id"
+                style="width:100%; padding:0.65rem 0.8rem; border:1.5px solid #cbd5e1; border-radius:10px; font:inherit; background:#fff;">
+                <option value="">— Select Vendor —</option>
+                {% for v in vendors %}
+                <option value="{{ v.id }}">{{ v.name }}</option>
+                {% endfor %}
+            </select>
+            <p class="muted" style="margin-top:0.25rem;">No vendor? <a href="{{ url_for('vendor_new') }}"
+                    style="color:#c45c26;">Add one first →</a></p>
+
+            <label for="tax_rate_id">Tax Rate</label>
+            <select id="tax_rate_id" name="tax_rate_id"
+                style="width:100%; padding:0.65rem 0.8rem; border:1.5px solid #cbd5e1; border-radius:10px; font:inherit; background:#fff;">
+                <option value="">— No Tax —</option>
+                {% for t in tax_rates %}
+                <option value="{{ t.id }}">{{ t.name }} ({{ t.rate }}%)</option>
+                {% endfor %}
+            </select>
+
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" placeholder="Optional notes about this expense…"></textarea>
+
+            <div style="display:flex; gap:1rem; margin-top:1.5rem;">
+                <button type="submit">Create Expense</button>
+                <a href="{{ url_for('expense_list') }}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Expenses — Prevertex{% endblock %}
+{% block content %}
+<div class="container-wide">
+    <div
+        style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+        <div>
+            <h1>Expenses</h1>
+            <p class="section-subtitle">Manage bills, payments, and accounting</p>
+        </div>
+        <a href="{{ url_for('expense_new') }}" class="btn" style="margin-top:0;">+ New Expense</a>
+    </div>
+
+    <p class="links" style="margin-bottom:1rem;">
+        <a href="{{ url_for('expense_list') }}" class="{% if not status_filter %}btn{% endif %}">All</a>
+        <a href="{{ url_for('expense_list', status='Draft') }}"
+            class="{% if status_filter == 'Draft' %}btn{% endif %}">Draft</a>
+        <a href="{{ url_for('expense_list', status='Approved') }}"
+            class="{% if status_filter == 'Approved' %}btn{% endif %}">Approved</a>
+        <a href="{{ url_for('expense_list', status='Partially Paid') }}"
+            class="{% if status_filter == 'Partially Paid' %}btn{% endif %}">Partially Paid</a>
+        <a href="{{ url_for('expense_list', status='Paid') }}"
+            class="{% if status_filter == 'Paid' %}btn{% endif %}">Paid</a>
+    </p>
+
+    <form method="get" style="margin-bottom:1.5rem; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+        <input type="text" name="search" placeholder="Search by bill number…" value="{{ search or '' }}"
+            style="padding:0.5rem 1rem; border:1.5px solid #cbd5e1; border-radius:8px; width:280px;">
+        {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+        <button type="submit" class="btn" style="margin-top:0; padding:0.5rem 1rem;">Search</button>
+        {% if search %}<a href="{{ url_for('expense_list', status=status_filter) }}"
+            style="font-size:0.85rem; color:#64748b;">Clear</a>{% endif %}
+    </form>
+
+    {% if expenses %}
+    <div class="card" style="padding:0; overflow-x:auto;">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Bill #</th>
+                    <th>Vendor</th>
+                    <th>Date</th>
+                    <th style="text-align:right;">Total</th>
+                    <th style="text-align:right;">Outstanding</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in expenses %}
+                <tr>
+                    <td>{{ e.bill_number or '—' }}</td>
+                    <td>{{ e.vendor.name if e.vendor else '—' }}</td>
+                    <td>{{ e.bill_date.strftime('%d %b %Y') }}</td>
+                    <td style="text-align:right; font-weight:600;">₹{{ '%.2f'|format(e.total_amount) }}</td>
+                    <td style="text-align:right;">₹{{ '%.2f'|format(e.outstanding) }}</td>
+                    <td><span class="status-badge status-{{ e.status|lower|replace(' ', '-') }}">{{ e.status }}</span>
+                    </td>
+                    <td><a href="{{ url_for('expense_detail', id=e.id) }}"
+                            style="color:#c45c26; font-weight:500; font-size:0.85rem;">View →</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if total_pages > 1 %}
+    <div style="margin-top:1.5rem; text-align:center;">
+        {% for p in range(1, total_pages + 1) %}
+        <a href="{{ url_for('expense_list', page=p, status=status_filter, search=search) }}"
+            class="{% if p == page %}btn{% else %}btn-outline{% endif %}"
+            style="margin:0.25rem; padding:0.3rem 0.8rem; font-size:0.85rem; margin-top:0;">{{ p }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="card" style="text-align:center; padding:3rem;">
+        <p style="font-size:1.1rem; color:#64748b;">No expenses found.</p>
+        <a href="{{ url_for('expense_new') }}" class="btn">Create your first expense</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

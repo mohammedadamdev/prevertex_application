@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Daily reports — Prevertex App{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Daily site reports</h1>
+    <p><a href="{{ url_for('report_new') }}" class="btn">New daily report</a></p>
+    {% if reports %}
+    <table class="report-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Site</th>
+                <th>Submitted</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reports %}
+            <tr>
+                <td>{{ r.report_date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ r.site_name or '—' }}</td>
+                <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td><a href="{{ url_for('report_detail', id=r.id) }}">View</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No reports yet. <a href="{{ url_for('report_new') }}">Create the first report</a>.</p>
+    {% endif %}
+    <p class="links"><a href="{{ url_for('dashboard') }}">Dashboard</a></p>
+</div>
+{% endblock %}

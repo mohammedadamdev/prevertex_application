@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Admin — Daily reports — Prevertex{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1>Daily reports</h1>
+        <p>Attach files (photos, PDFs) to daily site reports.</p>
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Site</th>
+                    <th>Attachments</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reports %}
+                <tr>
+                    <td>{{ r.report_date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ r.site_name or '—' }}</td>
+                    <td>{{ r.attachments|length }}</td>
+                    <td><a href="{{ url_for('admin_report_attachments', id=r.id) }}" class="btn" style="margin:0;">Upload files</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if not reports %}<p>No reports yet. Create reports from Dashboard → Daily reports.</p>{% endif %}
+        <p class="links" style="margin-top:1rem;"><a href="{{ url_for('admin_index') }}">← Admin</a></p>
+    </div>
+</div>
+{% endblock %}

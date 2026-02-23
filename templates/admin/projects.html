@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Admin — Projects — Prevertex{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1>Projects</h1>
+        <p>Upload images for each project. Set one image as the cover (shown on project cards).</p>
+        <ul style="list-style:none;padding:0;">
+            {% for p in projects %}
+            <li style="padding:0.75rem 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+                <span><strong>{{ p.name }}</strong> — {{ p.location or '—' }}</span>
+                <a href="{{ url_for('admin_project_images', id=p.id) }}" class="btn">Upload images</a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% if not projects %}<p>No projects yet. Add projects via DB or seed.</p>{% endif %}
+        <p class="links"><a href="{{ url_for('admin_index') }}">← Admin</a></p>
+    </div>
+</div>
+{% endblock %}

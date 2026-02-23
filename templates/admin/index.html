@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Admin — Prevertex{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1>Admin</h1>
+        <p>Upload and manage project images, construction gallery, and report attachments.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin:1.5rem 0;">
+            <a href="{{ url_for('admin_projects') }}" class="card" style="text-decoration:none;color:inherit;">
+                <strong>Projects</strong>
+                <p style="font-size:1.5rem;margin:0.5rem 0;">{{ projects_count }}</p>
+                <span style="font-size:0.9rem;color:#c45c26;">Upload images →</span>
+            </a>
+            <a href="{{ url_for('admin_reports') }}" class="card" style="text-decoration:none;color:inherit;">
+                <strong>Daily reports</strong>
+                <p style="font-size:1.5rem;margin:0.5rem 0;">{{ reports_count }}</p>
+                <span style="font-size:0.9rem;color:#c45c26;">Attach files →</span>
+            </a>
+            <a href="{{ url_for('admin_gallery') }}" class="card" style="text-decoration:none;color:inherit;">
+                <strong>Construction gallery</strong>
+                <p style="font-size:1.5rem;margin:0.5rem 0;">{{ gallery_count }}</p>
+                <span style="font-size:0.9rem;color:#c45c26;">Upload photos →</span>
+            </a>
+            <div class="card" style="opacity:0.9;">
+                <strong>Enquiries</strong>
+                <p style="font-size:1.5rem;margin:0.5rem 0;">{{ enquiries_count }}</p>
+            </div>
+        </div>
+        <p class="links"><a href="{{ url_for('dashboard') }}">← Dashboard</a></p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} — Prevertex{% endblock %}
+{% block content %}
+<div class="hero" style="padding:2rem 1.5rem;">
+    <h1>{{ project.name }}</h1>
+    <p class="tagline">{{ project.location or '—' }}</p>
+    <p><a href="#enquire" class="btn">Enquire Now</a></p>
+</div>
+<div class="container-wide">
+    {% if project.short_description or project.description %}
+    <section class="card" style="margin-top:1.5rem;">
+        <h2>About Project</h2>
+        <p>{{ project.short_description or project.description }}</p>
+        {% if project.description and project.short_description %}<p>{{ project.description }}</p>{% endif %}
+    </section>
+    {% endif %}
+
+    <section class="card" style="margin-top:1.5rem;">
+        <h2>Project Overview</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;">
+            {% if project.apartment_types %}<div><strong>Apartment</strong><br>{{ project.apartment_types }}</div>{% endif %}
+            {% if project.status %}<div><strong>Status</strong><br>{{ project.status }}</div>{% endif %}
+            {% if project.location %}<div><strong>Location</strong><br>{{ project.location }}</div>{% endif %}
+            {% if project.rera_no %}<div><strong>RERA No</strong><br>{{ project.rera_no }}</div>{% endif %}
+        </div>
+    </section>
+
+    {% if project.features_text %}
+    <section class="card" style="margin-top:1.5rem;">
+        <h2>Features</h2>
+        <ul style="columns:2;column-gap:2rem;">
+            {% for line in project.features_text.strip().split('\n') %}
+            {% if line.strip() %}<li>{{ line.strip() }}</li>{% endif %}
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    {% if project.specifications_text %}
+    <section class="card" style="margin-top:1.5rem;">
+        <h2>Specifications</h2>
+        <div class="spec-section">
+            <details>
+                <summary>View specifications</summary>
+                <div class="spec-body">{{ project.specifications_text }}</div>
+            </details>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="card" style="margin-top:1.5rem;" id="enquire">
+        <h2>Enquire</h2>
+        {% if enquiry_sent %}
+        <p style="color:#059669;">Thank you. We will contact you shortly.</p>
+        {% else %}
+        <form method="post" action="{{ url_for('project_detail', slug=project.slug) }}">
+            <label for="name">Name *</label>
+            <input type="text" id="name" name="name" required>
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" required>
+            <label for="phone">Mobile</label>
+            <input type="tel" id="phone" name="phone">
+            <label for="budget">Budget</label>
+            <input type="text" id="budget" name="budget" placeholder="e.g. 50L - 1Cr">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="3"></textarea>
+            <label style="display:flex;align-items:center;gap:0.5rem;margin-top:0.75rem;">
+                <input type="checkbox" name="consent" required>
+                I authorise Prevertex to contact me with updates via Email/SMS/Call.
+            </label>
+            {% if error %}<p class="error">{{ error }}</p>{% endif %}
+            <button type="submit">Enquire</button>
+        </form>
+        {% endif %}
+    </section>
+
+    {% if faqs %}
+    <section class="card" style="margin-top:1.5rem;">
+        <h2>FAQ</h2>
+        {% for faq in faqs %}
+        <div class="faq-item">
+            <details>
+                <summary>{{ faq.question }}</summary>
+                <div class="faq-answer">{{ faq.answer }}</div>
+            </details>
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if project.map_embed_url %}
+    <section class="card" style="margin-top:1.5rem;">
+        <h2>Location</h2>
+        <iframe src="{{ project.map_embed_url }}" width="100%" height="300" style="border:0;border-radius:6px;" allowfullscreen loading="lazy"></iframe>
+    </section>
+    {% endif %}
+
+    <p class="links" style="margin-top:1.5rem;"><a href="{{ url_for('project_list') }}">← All Projects</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Admin — {{ project.name }} images — Prevertex{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1>{{ project.name }} — Images</h1>
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('admin_project_images', id=project.id) }}">
+            <label for="file">Upload image (PNG, JPG, GIF, WebP, PDF)</label>
+            <input type="file" id="file" name="file" accept=".png,.jpg,.jpeg,.gif,.webp,.pdf">
+            <label for="caption">Caption (optional)</label>
+            <input type="text" id="caption" name="caption">
+            <button type="submit">Upload</button>
+        </form>
+        <h2 style="margin-top:1.5rem;">Uploaded images</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;">
+            {% for img in images %}
+            <div class="card" style="padding:0.5rem;">
+                <a href="{{ url_for('uploads', filename=img.filename) }}" target="_blank" rel="noopener">
+                    {% if img.filename.split('.')[-1]|lower in ['pdf'] %}
+                    <div style="height:120px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;">PDF</div>
+                    {% else %}
+                    <img src="{{ url_for('uploads', filename=img.filename) }}" alt="{{ img.caption or '' }}" style="width:100%;height:120px;object-fit:cover;border-radius:4px;">
+                    {% endif %}
+                </a>
+                <p style="font-size:0.85rem;margin:0.5rem 0;">{{ img.caption or '—' }}</p>
+                <form method="post" action="{{ url_for('admin_project_set_cover', id=project.id) }}" style="margin:0;">
+                    <input type="hidden" name="image_id" value="{{ img.id }}">
+                    <button type="submit" style="font-size:0.85rem;">Set as cover</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% if not images %}<p>No images yet. Upload above.</p>{% endif %}
+        <p class="links" style="margin-top:1rem;"><a href="{{ url_for('admin_projects') }}">← Projects</a></p>
+    </div>
+</div>
+{% endblock %}

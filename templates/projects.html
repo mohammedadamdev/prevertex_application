@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Projects — Prevertex{% endblock %}
+{% block content %}
+<div class="container-wide">
+    <h1>Projects</h1>
+    <p class="links">
+        <a href="{{ url_for('project_list') }}" class="{% if not status_filter %}btn{% endif %}">All</a>
+        <a href="{{ url_for('project_list', status='Ongoing') }}"
+            class="{% if status_filter == 'Ongoing' %}btn{% endif %}">Ongoing</a>
+
+        <a href="{{ url_for('project_list', status='Completed') }}"
+            class="{% if status_filter == 'Completed' %}btn{% endif %}">Completed</a>
+    </p>
+    {% if projects %}
+    <div class="project-grid">
+        {% for p in projects %}
+        <article class="project-card">
+            <a href="{{ url_for('project_detail', slug=p.slug) }}">
+                <div class="thumb">{% if p.image_url %}<img
+                        src="{{ p.image_url if p.image_url.startswith('http') else url_for('uploads', filename=p.image_url) }}"
+                        alt="">{% else %}Prevertex{% endif %}</div>
+                <div class="body">
+                    <h3>{{ p.name }}</h3>
+                    <p class="meta">{{ p.location or '—' }} · {{ p.status or '—' }}</p>
+                    {% if p.short_description %}<p style="font-size:0.9rem;margin-top:0.5rem;">{{
+                        p.short_description[:120] }}{% if p.short_description|length > 120 %}…{% endif %}</p>{% endif %}
+                </div>
+            </a>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No projects in this category. <a href="{{ url_for('project_list') }}">View all</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

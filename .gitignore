@@ -1,0 +1,24 @@
+.venv/
+venv/
+.planning/
+.agent/
+.gemini/
+.gsd/
+scripts/
+adapters/
+docs/
+
+__pycache__/
+*.pyc
+instance/
+*.db
+.env
+
+# GSD session-specific files
+.gsd/STATE.md
+.gsd/JOURNAL.md
+.gsd/TODO.md
+GSD-STYLE.md
+PROJECT_RULES.md
+PLAN_APPASWAMY_FEATURES.md
+model_capabilities.yaml

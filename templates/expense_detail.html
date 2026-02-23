@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %}Expense #{{ expense.id }} — Prevertex{% endblock %}
+{% block content %}
+<div class="container-wide">
+    <div
+        style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+        <div>
+            <h1 style="margin-bottom:0.25rem;">Expense #{{ expense.id }}</h1>
+            <p class="section-subtitle">
+                {{ expense.bill_number or 'No bill number' }}
+                · <span class="status-badge status-{{ expense.status|lower|replace(' ', '-') }}">{{ expense.status
+                    }}</span>
+            </p>
+        </div>
+        <a href="{{ url_for('expense_list') }}" class="btn btn-outline" style="margin-top:0;">← Back to Expenses</a>
+    </div>
+
+    {% if approve_error %}<div class="card" style="background:#fef2f2; border-color:#fca5a5; margin-bottom:1rem;">
+        <p class="error" style="margin:0;">{{ approve_error }}</p>
+    </div>{% endif %}
+    {% if payment_error %}<div class="card" style="background:#fef2f2; border-color:#fca5a5; margin-bottom:1rem;">
+        <p class="error" style="margin:0;">{{ payment_error }}</p>
+    </div>{% endif %}
+
+    <!-- Summary Cards -->
+    <div
+        style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom:1.5rem;">
+        <div class="card" style="text-align:center;">
+            <p style="font-size:0.8rem; text-transform:uppercase; color:#64748b; font-weight:600; letter-spacing:1px;">
+                Subtotal</p>
+            <p style="font-size:1.5rem; font-weight:700; color:#1a3d5c;">₹{{ '%.2f'|format(expense.subtotal) }}</p>
+        </div>
+        <div class="card" style="text-align:center;">
+            <p style="font-size:0.8rem; text-transform:uppercase; color:#64748b; font-weight:600; letter-spacing:1px;">
+                Tax</p>
+            <p style="font-size:1.5rem; font-weight:700; color:#1a3d5c;">₹{{ '%.2f'|format(expense.tax_amount) }}</p>
+        </div>
+        <div class="card" style="text-align:center;">
+            <p style="font-size:0.8rem; text-transform:uppercase; color:#64748b; font-weight:600; letter-spacing:1px;">
+                Total</p>
+            <p style="font-size:1.5rem; font-weight:700; color:#1a3d5c;">₹{{ '%.2f'|format(expense.total_amount) }}</p>
+        </div>
+        <div class="card" style="text-align:center;">
+            <p style="font-size:0.8rem; text-transform:uppercase; color:#64748b; font-weight:600; letter-spacing:1px;">
+                Outstanding</p>
+            <p
+                style="font-size:1.5rem; font-weight:700; color:{% if expense.outstanding > 0 %}#b91c1c{% else %}#065f46{% endif %};">
+                ₹{{ '%.2f'|format(expense.outstanding) }}</p>
+        </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+        <div class="card">
+            <h3 style="margin-bottom:1rem; color:#1a3d5c;">Bill Details</h3>
+            <table style="width:100%; font-size:0.9rem;">
+                <tr>
+                    <td style="padding:0.4rem 0; color:#64748b; width:40%;">Vendor</td>
+                    <td style="font-weight:500;">{{ expense.vendor.name if expense.vendor else '—' }}</td>
+                </tr>
+                <tr>
+                    <td style="padding:0.4rem 0; color:#64748b;">Bill Date</td>
+                    <td>{{ expense.bill_date.strftime('%d %b %Y') }}</td>
+                </tr>
+                <tr>
+                    <td style="padding:0.4rem 0; color:#64748b;">Due Date</td>
+                    <td>{{ expense.due_date.strftime('%d %b %Y') if expense.due_date else '—' }}</td>
+                </tr>
+                <tr>
+                    <td style="padding:0.4rem 0; color:#64748b;">Tax Rate</td>
+                    <td>{{ expense.tax_rate.name if expense.tax_rate else 'None' }}</td>
+                </tr>
+                <tr>
+                    <td style="padding:0.4rem 0; color:#64748b;">Created By</td>
+                    <td>{{ expense.creator.email if expense.creator else '—' }}</td>
+                </tr>
+                {% if expense.approved_at %}<tr>
+                    <td style="padding:0.4rem 0; color:#64748b;">Approved By</td>
+                    <td>{{ expense.approver.email if expense.approver else '—' }} on {{ expense.approved_at.strftime('%d
+                        %b %Y') }}</td>
+                </tr>{% endif %}
+            </table>
+            {% if expense.notes %}<p
+                style="margin-top:1rem; font-size:0.9rem; color:#475569; background:#f8fafc; padding:0.75rem; border-radius:8px;">
+                {{ expense.notes }}</p>{% endif %}
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom:1rem; color:#1a3d5c;">Actions</h3>
+            {% if expense.status == 'Draft' %}
+            <form method="post" action="{{ url_for('expense_approve', id=expense.id) }}" style="margin-bottom:1rem;">
+                <button type="submit" class="btn"
+                    style="width:100%; text-align:center; background:linear-gradient(135deg, #1e40af, #3b82f6);">✓
+                    Approve Expense</button>
+            </form>
+            {% endif %}
+
+            {% if expense.status in ['Approved', 'Partially Paid'] %}
+            <form method="post" action="{{ url_for('expense_payment', id=expense.id) }}">
+                <label for="amount">Payment Amount (₹) *</label>
+                <input type="number" id="amount" name="amount" step="0.01" min="0.01" max="{{ expense.outstanding }}"
+                    required placeholder="0.00">
+                <label for="payment_date">Payment Date</label>
+                <input type="date" id="payment_date" name="payment_date" required>
+                <label for="payment_method">Method</label>
+                <select id="payment_method" name="payment_method"
+                    style="width:100%; padding:0.5rem; border:1.5px solid #cbd5e1; border-radius:8px; font:inherit; background:#fff;">
+                    <option value="">— Select —</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Cheque">Cheque</option>
+                </select>
+                <label for="reference">Reference #</label>
+                <input type="text" id="reference" name="reference" placeholder="Transaction ID">
+                <button type="submit" style="width:100%; text-align:center;">Record Payment</button>
+            </form>
+            {% endif %}
+
+            <!-- Receipt Upload -->
+            <form method="post" action="{{ url_for('expense_upload_receipt', id=expense.id) }}"
+                enctype="multipart/form-data" style="margin-top:1rem; padding-top:1rem; border-top:1px solid #e2e8f0;">
+                <label for="file">Receipt / Bill Upload</label>
+                <input type="file" id="file" name="file" accept=".png,.jpg,.jpeg,.gif,.webp,.pdf"
+                    style="margin-top:0.25rem;">
+                <button type="submit" class="btn btn-outline"
+                    style="width:100%; text-align:center; font-size:0.85rem; padding:0.5rem;">Upload Receipt</button>
+            </form>
+            {% if expense.receipt_file %}
+            <p style="margin-top:0.5rem; font-size:0.85rem;"><a
+                    href="{{ url_for('uploads', filename=expense.receipt_file) }}" target="_blank"
+                    style="color:#c45c26;">📄 View Receipt</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Line Items -->
+    <div class="card" style="margin-bottom:1.5rem;">
+        <h3 style="margin-bottom:1rem; color:#1a3d5c;">Line Items</h3>
+        {% if items %}
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th style="text-align:right;">Qty</th>
+                    <th style="text-align:right;">Unit Price</th>
+                    <th style="text-align:right;">Amount</th>{% if expense.status == 'Draft' %}<th></th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.description }}</td>
+                    <td style="text-align:right;">{{ item.quantity }}</td>
+                    <td style="text-align:right;">₹{{ '%.2f'|format(item.unit_price) }}</td>
+                    <td style="text-align:right; font-weight:600;">₹{{ '%.2f'|format(item.amount) }}</td>
+                    {% if expense.status == 'Draft' %}
+                    <td>
+                        <form method="post"
+                            action="{{ url_for('expense_delete_item', id=expense.id, item_id=item.id) }}"
+                            style="margin:0;" onsubmit="return confirm('Delete this item?');">
+                            <button type="submit"
+                                style="background:none; border:none; color:#b91c1c; cursor:pointer; font-size:0.85rem; padding:0.2rem 0.5rem; margin:0;">✕</button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:#64748b; font-size:0.9rem;">No line items yet. Add items below.</p>
+        {% endif %}
+
+        {% if expense.status == 'Draft' %}
+        <form method="post" action="{{ url_for('expense_add_item', id=expense.id) }}"
+            style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid #e2e8f0;">
+            <p style="font-weight:600; font-size:0.9rem; margin-bottom:0.5rem;">Add Line Item</p>
+            <div style="display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:0.75rem; align-items:end;">
+                <div>
+                    <label for="description" style="font-size:0.8rem;">Description *</label>
+                    <input type="text" id="description" name="description" required placeholder="Item description"
+                        style="margin-top:0;">
+                </div>
+                <div>
+                    <label for="quantity" style="font-size:0.8rem;">Qty</label>
+                    <input type="number" id="quantity" name="quantity" value="1" step="0.01" min="0.01"
+                        style="margin-top:0;">
+                </div>
+                <div>
+                    <label for="unit_price" style="font-size:0.8rem;">Unit Price (₹)</label>
+                    <input type="number" id="unit_price" name="unit_price" value="0" step="0.01" min="0"
+                        style="margin-top:0;">
+                </div>
+                <button type="submit" style="margin-top:0; padding:0.65rem 1rem;">Add</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- Payments -->
+    {% if payments %}
+    <div class="card" style="margin-bottom:1.5rem;">
+        <h3 style="margin-bottom:1rem; color:#1a3d5c;">Payment History</h3>
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Method</th>
+                    <th>Reference</th>
+                    <th style="text-align:right;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in payments %}
+                <tr>
+                    <td>{{ p.payment_date.strftime('%d %b %Y') }}</td>
+                    <td>{{ p.payment_method or '—' }}</td>
+                    <td style="font-family:monospace; font-size:0.85rem;">{{ p.reference or '—' }}</td>
+                    <td style="text-align:right; font-weight:600; color:#065f46;">₹{{ '%.2f'|format(p.amount) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Journal Entries -->
+    {% if journals %}
+    <div class="card">
+        <h3 style="margin-bottom:1rem; color:#1a3d5c;">Journal Entries (Double-Entry)</h3>
+        {% for je in journals %}
+        <div style="margin-bottom:1rem; padding:0.75rem; background:#f8fafc; border-radius:8px;">
+            <p style="font-weight:600; font-size:0.9rem;">{{ je.description }} <span
+                    style="font-weight:400; color:#64748b; font-size:0.8rem;">— {{ je.entry_date.strftime('%d %b %Y')
+                    }}</span></p>
+            <table class="report-table" style="margin-top:0.5rem;">
+                <thead>
+                    <tr>
+                        <th>Account</th>
+                        <th style="text-align:right;">Debit (₹)</th>
+                        <th style="text-align:right;">Credit (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in je.lines.all() %}
+                    <tr>
+                        <td>{{ line.account.name }} <span style="color:#64748b; font-size:0.8rem;">({{
+                                line.account.account_type }})</span></td>
+                        <td style="text-align:right;">{% if line.debit > 0 %}{{ '%.2f'|format(line.debit) }}{% else
+                            %}—{% endif %}</td>
+                        <td style="text-align:right;">{% if line.credit > 0 %}{{ '%.2f'|format(line.credit) }}{% else
+                            %}—{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

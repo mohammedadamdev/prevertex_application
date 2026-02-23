@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Prevertex — Build Your Dream With Us{% endblock %}
+{% block content %}
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+    <h1 class="animate-fade-up">Build Your Dream<br>With Us</h1>
+    <p class="tagline">Premium construction solutions for residential &amp; commercial projects — crafted with
+        precision, delivered with integrity.</p>
+    <div class="hero-btns">
+        <a href="{{ url_for('project_list') }}" class="btn" style="font-size:1.05rem; padding:0.75rem 2rem;">View
+            Projects</a>
+        <a href="{{ url_for('contact') }}" class="btn btn-white" style="font-size:1.05rem; padding:0.75rem 2rem;">Get a
+            Quote</a>
+    </div>
+</div>
+
+<!-- ===== IMAGE SHOWCASE ===== -->
+<section class="section-pad bg-white">
+    <div class="container-wide">
+        <h2 class="text-center animate-fade-up">Our Craftsmanship</h2>
+        <p class="section-subtitle text-center animate-fade-up-delay" style="margin:0.5rem auto 0;">From blueprints to
+            handover — excellence at every stage of construction.</p>
+        <div class="showcase-grid animate-fade-up-delay2">
+            <div class="showcase-item">
+                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80"
+                    alt="Modern glass building" loading="lazy">
+                <div class="showcase-overlay">Commercial Towers</div>
+            </div>
+            <div class="showcase-item">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80"
+                    alt="Luxury modern house" loading="lazy">
+                <div class="showcase-overlay">Luxury Residences</div>
+            </div>
+            <div class="showcase-item">
+                <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&q=80"
+                    alt="Construction site with crane" loading="lazy">
+                <div class="showcase-overlay">Active Construction</div>
+            </div>
+            <div class="showcase-item">
+                <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80"
+                    alt="Beautiful modern home" loading="lazy">
+                <div class="showcase-overlay">Dream Homes</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== STATS SECTION ===== -->
+<section class="stats-section">
+    <div class="stats-grid">
+        <div class="stat-item animate-fade-up">
+            <div class="stat-number">50+</div>
+            <div class="stat-label">Projects Delivered</div>
+        </div>
+        <div class="stat-item animate-fade-up-delay">
+            <div class="stat-number">10+</div>
+            <div class="stat-label">Years Experience</div>
+        </div>
+        <div class="stat-item animate-fade-up-delay2">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Client Satisfaction</div>
+        </div>
+        <div class="stat-item animate-fade-up-delay2">
+            <div class="stat-number">200+</div>
+            <div class="stat-label">Happy Families</div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== WHY CHOOSE US ===== -->
+<section class="section-pad bg-light">
+    <div class="container-wide">
+        <h2 class="text-center">Why Choose Prevertex?</h2>
+        <p class="section-subtitle text-center" style="margin:0.5rem auto 0;">We combine innovative design with
+            time-tested construction practices.</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🏗️</div>
+                <h3>Quality Construction</h3>
+                <p>Built with premium materials and rigorous quality standards that exceed industry benchmarks.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📋</div>
+                <h3>Transparent Reports</h3>
+                <p>Real-time daily progress reports keep you informed at every stage of your project.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏠</div>
+                <h3>Modern Design</h3>
+                <p>Contemporary architecture that blends aesthetics with functionality for lasting value.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⏱️</div>
+                <h3>On-Time Delivery</h3>
+                <p>Committed timelines with milestone tracking to ensure your project stays on schedule.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== OUR PROJECTS ===== -->
+<section class="section-pad bg-white">
+    <div class="container-wide">
+        <h2>Our Projects</h2>
+        <p class="section-subtitle">Explore our portfolio of completed and ongoing developments.</p>
+        {% if projects %}
+        <div class="project-grid" style="margin-top:1.5rem;">
+            {% for p in projects %}
+            <article class="project-card">
+                <a href="{{ url_for('project_detail', slug=p.slug) }}">
+                    <div class="thumb">{% if p.image_url %}<img
+                            src="{{ p.image_url if p.image_url.startswith('http') else url_for('uploads', filename=p.image_url) }}"
+                            alt="">{% else %}Prevertex{% endif %}</div>
+                    <div class="body">
+                        <h3>{{ p.name }}</h3>
+                        <p class="meta">{{ p.location or '—' }} · {{ p.status or '—' }}</p>
+                    </div>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+        <p style="margin-top:1.5rem;"><a href="{{ url_for('project_list') }}" class="btn">All Projects →</a></p>
+        {% else %}
+        <div style="margin-top:1.5rem; text-align:center;">
+            <img src="https://images.unsplash.com/photo-1541976590-713941681591?w=800&q=80" alt="Construction"
+                style="width:100%; max-width:600px; border-radius:16px; box-shadow:0 8px 32px rgba(0,0,0,0.1); margin-bottom:1.5rem;"
+                loading="lazy">
+            <p style="color:#64748b;">Projects coming soon. <a href="{{ url_for('contact') }}"
+                    style="color:#c45c26; font-weight:600;">Contact us</a> to discuss your dream project.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ===== CTA BANNER ===== -->
+<section class="cta-banner">
+    <h2>Ready to Build Your Dream?</h2>
+    <p>Get in touch with us today to discuss your next residential or commercial project.</p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+        <a href="{{ url_for('contact') }}" class="btn" style="font-size:1.05rem; padding:0.75rem 2rem;">Contact Us</a>
+        <a href="{{ url_for('project_list') }}" class="btn btn-outline"
+            style="font-size:1.05rem; padding:0.75rem 2rem; border-color:#fff; color:#fff;">Browse Projects</a>
+    </div>
+</section>
+
+{% endblock %}

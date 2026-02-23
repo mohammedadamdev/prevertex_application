@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Admin — Construction gallery — Prevertex{% endblock %}
+{% block content %}
+<div class="container-wide">
+    <div class="card">
+        <h1>Construction gallery</h1>
+        <p>Upload site progress photos, completion photos, and other construction-related images.</p>
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('admin_gallery') }}">
+            <label for="file">File (PNG, JPG, GIF, WebP, PDF)</label>
+            <input type="file" id="file" name="file" accept=".png,.jpg,.jpeg,.gif,.webp,.pdf">
+            <label for="title">Title (optional)</label>
+            <input type="text" id="title" name="title">
+            <label for="category">Category (optional)</label>
+            <input type="text" id="category" name="category" placeholder="e.g. site_progress, completion">
+            <label for="description">Description (optional)</label>
+            <textarea id="description" name="description" rows="2"></textarea>
+            <button type="submit">Upload</button>
+        </form>
+        <h2 style="margin-top:1.5rem;">Uploaded items</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;">
+            {% for m in items %}
+            <div class="card" style="padding:0.5rem;">
+                <a href="{{ url_for('uploads', filename=m.filename) }}" target="_blank" rel="noopener">
+                    {% if m.filename.split('.')[-1]|lower in ['pdf'] %}
+                    <div style="height:100px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;">PDF</div>
+                    {% else %}
+                    <img src="{{ url_for('uploads', filename=m.filename) }}" alt="{{ m.title or '' }}" style="width:100%;height:100px;object-fit:cover;border-radius:4px;">
+                    {% endif %}
+                </a>
+                <p style="font-size:0.85rem;margin:0.5rem 0;"><strong>{{ m.title or '—' }}</strong> {{ m.category or '' }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% if not items %}<p>No items yet. Upload above.</p>{% endif %}
+        <p class="links" style="margin-top:1rem;"><a href="{{ url_for('admin_index') }}">← Admin</a></p>
+    </div>
+</div>
+{% endblock %}

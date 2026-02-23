@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}New daily report — Prevertex App{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Daily site report</h1>
+    <form method="post" action="{{ url_for('report_new') }}">
+        <label for="report_date">Report date</label>
+        <input type="date" id="report_date" name="report_date" required value="{{ request.form.report_date or '' }}">
+        <label for="site_name">Site name (optional)</label>
+        <input type="text" id="site_name" name="site_name" placeholder="e.g. Block A, Phase 1" value="{{ request.form.site_name or '' }}">
+        <label for="weather">Weather</label>
+        <textarea id="weather" name="weather" rows="2" required placeholder="e.g. Sunny, 32°C">{{ request.form.weather or '' }}</textarea>
+        <label for="manpower">Manpower</label>
+        <textarea id="manpower" name="manpower" rows="2" required placeholder="e.g. 12 workers, 2 supervisors">{{ request.form.manpower or '' }}</textarea>
+        <label for="progress">Progress</label>
+        <textarea id="progress" name="progress" rows="4" required placeholder="Work completed today...">{{ request.form.progress or '' }}</textarea>
+        <label for="incidents">Incidents</label>
+        <textarea id="incidents" name="incidents" rows="3" required placeholder="Any incidents or safety notes. Enter 'None' if none.">{{ request.form.incidents or '' }}</textarea>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <button type="submit">Submit report</button>
+    </form>
+    <p class="links"><a href="{{ url_for('report_list') }}">← Back to reports</a></p>
+</div>
+{% endblock %}
