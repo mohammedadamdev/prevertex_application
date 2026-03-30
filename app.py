@@ -4,6 +4,9 @@ Phase 1: Auth and runnable app. Phase 2: Daily site reports and Prevertex UI.
 """
 import os
 import enum
+from dotenv import load_dotenv
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".flaskenv"))
+
 from datetime import date, datetime
 from flask import Flask, abort, redirect, render_template, request, send_from_directory, url_for
 from flask_login import LoginManager, UserMixin, current_user, login_required, login_user, logout_user
@@ -11,6 +14,9 @@ from sqlalchemy import text
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.utils import secure_filename
 from werkzeug.security import check_password_hash, generate_password_hash
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 
 # -----------------------------------------------------------------------------
 # App and config
@@ -28,10 +34,28 @@ app.config["UPLOAD_FOLDER"] = os.path.join(os.path.dirname(os.path.abspath(__fil
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB max per file
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp", "pdf"}
 
+# WhatsApp Configuration
+app.config["WHATSAPP_PHONE"] = os.environ.get("WHATSAPP_PHONE", "")  # Format: 919876543210
+
+# Gmail SMTP Configuration
+app.config["GMAIL_EMAIL"] = os.environ.get("GMAIL_EMAIL", "manivilla27@gmail.com")
+app.config["GMAIL_PASSWORD"] = os.environ.get("GMAIL_PASSWORD", "")  # Use App Password, not regular password
+
 db = SQLAlchemy(app)
 login_manager = LoginManager(app)
 login_manager.login_view = "login"
 login_manager.login_message = "Please log in to access this page."
+
+
+@app.context_processor
+def inject_config():
+    phone = app.config.get("WHATSAPP_PHONE", "")
+    if phone:
+        phone = ''.join(c for c in phone if c.isdigit())
+    return dict(
+        whatsapp_phone=phone,
+        contact_email=app.config.get("GMAIL_EMAIL", ""),
+    )
 
 
 # -----------------------------------------------------------------------------
@@ -332,6 +356,48 @@ def save_upload(subdir):
     return os.path.join(subdir, filename)
 
 
+def send_enquiry_email(name, email, phone, message, project_name=None):
+    """Send enquiry notification to configured Gmail."""
+    gmail_email = app.config.get("GMAIL_EMAIL")
+    gmail_password = app.config.get("GMAIL_PASSWORD")
+
+    if not gmail_email or not gmail_password:
+        return False, "Email not configured"
+
+    subject = f"New Enquiry from {name}" + (f" - {project_name}" if project_name else "")
+
+    body = f"""
+New enquiry received from Prevertex website:
+
+Name: {name}
+Email: {email}
+Phone: {phone or 'Not provided'}
+{('Project: ' + project_name) if project_name else ''}
+
+Message:
+{message or 'No message provided'}
+
+---
+This email was sent automatically from the Prevertex website contact form.
+"""
+
+    try:
+        msg = MIMEMultipart()
+        msg["From"] = gmail_email
+        msg["To"] = gmail_email
+        msg["Subject"] = subject
+        msg.attach(MIMEText(body, "plain"))
+
+        server = smtplib.SMTP("smtp.gmail.com", 587)
+        server.starttls()
+        server.login(gmail_email, gmail_password)
+        server.sendmail(gmail_email, gmail_email, msg.as_string())
+        server.quit()
+        return True, None
+    except Exception as e:
+        return False, str(e)
+
+
 # -----------------------------------------------------------------------------
 # Expense Services (Business Logic)
 # -----------------------------------------------------------------------------
@@ -621,6 +687,10 @@ def project_detail(slug):
             enq = Enquiry(name=name, email=email, phone=phone or None, budget=budget or None, message=message or None, project_id=project.id)
             db.session.add(enq)
             db.session.commit()
+
+            # Send email notification
+            send_enquiry_email(name, email, phone, message, project.name)
+
             enquiry_sent = True
     faqs = project.faqs.order_by(ProjectFAQ.sort_order).all()
     return render_template("project_detail.html", project=project, enquiry_sent=enquiry_sent, error=error, faqs=faqs)
@@ -750,6 +820,10 @@ def contact():
             enq = Enquiry(name=name, email=email, phone=phone or None, message=message or None, project_id=None)
             db.session.add(enq)
             db.session.commit()
+
+            # Send email notification
+            send_enquiry_email(name, email, phone, message)
+
             contact_sent = True
     return render_template("contact.html", contact_sent=contact_sent, error=error)
 
